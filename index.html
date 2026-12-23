@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sư Phạm Studio — AI Workspace dành cho Nhà Giáo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-focus: #6366f1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --emerald: #10b981;
+      --emerald-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --rose: #f43f5e;
+      --rose-soft: #fff1f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px -4px rgba(79, 70, 229, 0.12);
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --sidebar-w: 270px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+      z-index: 40;
+    }
+
+    .brand {
+      padding: 18px 18px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-logo {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      display: grid; place-items: center;
+      font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+    .brand-title { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    .sidebar-actions { padding: 14px 14px 8px; }
+    .btn-new-chat {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-weight: 600; font-size: 13.5px;
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; transition: all 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-new-chat:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    .nav-section { padding: 10px 14px 4px; }
+    .nav-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 8px; padding-left: 6px;
+    }
+
+    .agent-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 9px;
+      cursor: pointer; font-size: 13.5px; font-weight: 500;
+      color: #334155; transition: all 0.15s; margin-bottom: 2px;
+    }
+    .agent-item:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .agent-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .agent-badge {
+      margin-left: auto; font-size: 10px; padding: 2px 6px;
+      border-radius: 999px; font-weight: 600;
+      background: var(--bg-subtle); color: var(--text-muted);
+    }
+
+    .history-list {
+      flex: 1; overflow-y: auto; padding: 4px 14px 14px;
+    }
+    .history-item {
+      padding: 8px 10px; border-radius: 8px; cursor: pointer;
+      font-size: 13px; color: #475569;
+      display: flex; align-items: center; gap: 8px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: background 0.15s;
+    }
+    .history-item:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .history-item.active { background: var(--bg-subtle); font-weight: 600; color: var(--text-main); }
+
+    .sidebar-footer {
+      padding: 12px 14px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .api-status-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border-radius: 10px;
+      border: 1px dashed #cbd5e1; background: var(--bg-subtle);
+      cursor: pointer; font-size: 12.5px; font-weight: 600; color: #334155;
+      transition: all 0.15s;
+    }
+    .api-status-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-demo { background: var(--amber); }
+    .dot-live { background: var(--emerald); box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+
+    /* Main Content Area */
+    .main {
+      flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; position: relative;
+    }
+
+    .topbar {
+      height: 56px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .mobile-menu-btn {
+      display: none; background: none; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 8px; cursor: pointer;
+    }
+    .breadcrumb { font-size: 13.5px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+    .tag-pill {
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary); font-weight: 600;
+    }
+
+    /* Home View (Oreate AI style centered studio) */
+    .home-view {
+      flex: 1; overflow-y: auto; padding: 36px 24px 60px;
+      display: flex; flex-direction: column; align-items: center;
+      background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.08) 0%, rgba(248, 250, 252, 0) 60%);
+    }
+
+    .hero-header { text-align: center; max-width: 720px; margin-bottom: 28px; }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--primary);
+      margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    }
+    .hero-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(26px, 3.6vw, 38px); font-weight: 800;
+      letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 10px;
+      background: linear-gradient(135deg, #0f172a 20%, #4f46e5 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-desc { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+
+    /* Prompt Composer Box */
+    .composer-card {
+      width: 100%; max-width: 820px;
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px;
+      box-shadow: var(--shadow-lg);
+      transition: border-color 0.2s;
+      margin-bottom: 36px;
+    }
+    .composer-card:focus-within { border-color: var(--primary); }
+
+    .mode-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--bg-subtle);
+    }
+    .mode-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 10px; border: 1px solid transparent;
+      background: var(--bg-subtle); color: #475569;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .mode-tab:hover { background: #e2e8f0; color: var(--text-main); }
+    .mode-tab.active {
+      background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe;
+    }
+
+    .prompt-textarea {
+      width: 100%; min-height: 88px; border: none; outline: none; resize: none;
+      font-family: inherit; font-size: 15px; line-height: 1.6; color: var(--text-main);
+      padding: 4px 2px;
+    }
+    .prompt-textarea::placeholder { color: #94a3b8; }
+
+    .composer-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bg-subtle);
+    }
+    .selectors-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .mini-select {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-app); font-size: 12.5px; font-weight: 500; color: #334155;
+      outline: none; cursor: pointer;
+    }
+    .mini-select:focus { border-color: var(--primary); }
+
+    .upload-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-size: 12.5px; font-weight: 500; color: #475569; cursor: pointer;
+    }
+    .upload-chip:hover { background: var(--bg-subtle); }
+
+    .btn-generate {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 11px; border: none;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-generate:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4); }
+
+    /* Showcase / Templates Grid */
+    .templates-section { width: 100%; max-width: 1040px; }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; }
+    .templates-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;
+    }
+    .template-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; cursor: pointer; transition: all 0.2s;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .template-card:hover {
+      border-color: #a5b4fc; transform: translateY(-3px); box-shadow: var(--shadow-md);
+    }
+    .tpl-icon {
+      width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 18px;
+    }
+    .tpl-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tpl-title { font-weight: 700; font-size: 14.5px; line-height: 1.4; color: var(--text-main); }
+    .tpl-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+    /* Split Workspace View */
+    .workspace-view {
+      display: none; flex: 1; overflow: hidden;
+      grid-template-columns: 380px 1fr;
+    }
+    .workspace-view.active { display: grid; }
+
+    /* Left Chat Panel */
+    .chat-pane {
+      border-right: 1px solid var(--border); background: #fff;
+      display: flex; flex-direction: column; height: 100%; overflow: hidden;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .msg { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+    .msg-user {
+      align-self: flex-end; background: var(--primary); color: #fff;
+      padding: 10px 14px; border-radius: 14px 14px 4px 14px;
+      font-size: 13.5px; line-height: 1.5; max-width: 88%;
+    }
+    .msg-ai {
+      align-self: flex-start; background: var(--bg-subtle); color: var(--text-main);
+      padding: 12px 14px; border-radius: 14px 14px 14px 4px;
+      font-size: 13.5px; line-height: 1.55; width: 100%;
+    }
+    .agent-steps {
+      display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+    }
+    .step-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; font-weight: 500; }
+    .step-check { color: var(--emerald); font-weight: 700; }
+
+    .quick-refine {
+      padding: 8px 14px; display: flex; gap: 6px; overflow-x: auto; border-top: 1px solid var(--bg-subtle);
+    }
+    .refine-chip {
+      white-space: nowrap; font-size: 11.5px; font-weight: 600;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: #475569; cursor: pointer;
+    }
+    .refine-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    .chat-input-box {
+      padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center;
+    }
+    .chat-input {
+      flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    .chat-input:focus { border-color: var(--primary); }
+    .btn-send-mini {
+      width: 38px; height: 38px; border-radius: 10px; border: none;
+      background: var(--primary); color: #fff; cursor: pointer; display: grid; place-items: center;
+    }
+
+    /* Right Artifact Canvas */
+    .artifact-pane {
+      background: var(--bg-app); display: flex; flex-direction: column; height: 100%; overflow: hidden;
+    }
+    .artifact-toolbar {
+      height: 52px; background: #fff; border-bottom: 1px solid var(--border);
+      padding: 0 20px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .artifact-title-bar { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .artifact-actions { display: flex; align-items: center; gap: 8px; }
+    .tool-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-size: 12.5px; font-weight: 600; color: #334155; cursor: pointer;
+    }
+    .tool-btn:hover { background: var(--bg-subtle); }
+    .tool-btn-primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .tool-btn-primary:hover { background: var(--primary-hover); }
+
+    .artifact-body { flex: 1; overflow-y: auto; padding: 24px; }
+
+    /* Document / Lesson Plan Styling */
+    .doc-paper {
+      max-width: 820px; margin: 0 auto; background: #fff;
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 40px 46px; box-shadow: var(--shadow-md);
+      line-height: 1.7; font-size: 14.5px; color: #1e293b;
+    }
+    .doc-paper[contenteditable="true"]:focus { outline: 2px solid #c7d2fe; }
+    .doc-paper h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; text-align: center; margin-bottom: 6px; color: #0f172a; }
+    .doc-meta { text-align: center; color: var(--text-muted); font-size: 13px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--bg-subtle); }
+    .doc-paper h2 { font-size: 16px; color: var(--primary); margin: 22px 0 10px; border-left: 4px solid var(--primary); padding-left: 10px; }
+    .doc-paper h3 { font-size: 14.5px; color: #0f172a; margin: 14px 0 6px; }
+    .doc-paper ul, .doc-paper ol { padding-left: 22px; margin-bottom: 10px; }
+    .doc-paper li { margin-bottom: 5px; }
+    .doc-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+    .doc-table th, .doc-table td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; vertical-align: top; }
+    .doc-table th { background: var(--bg-subtle); font-weight: 700; }
+
+    /* Slides Viewer Styling */
+    .slides-workspace { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .slide-stage {
+      aspect-ratio: 16 / 9; background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+      border-radius: 18px; padding: 48px 56px; color: #fff;
+      display: flex; flex-direction: column; justify-content: center;
+      box-shadow: var(--shadow-lg); position: relative; overflow: hidden;
+    }
+    .slide-stage.theme-light {
+      background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%); color: #0f172a; border: 1px solid var(--border);
+    }
+    .slide-num-badge {
+      position: absolute; bottom: 20px; right: 28px; font-size: 12px; opacity: 0.7; font-weight: 600;
+    }
+    .slide-tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #a5b4fc; margin-bottom: 12px; }
+    .slide-stage.theme-light .slide-tag { color: var(--primary); }
+    .slide-heading { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(22px, 3vw, 34px); font-weight: 800; margin-bottom: 20px; line-height: 1.25; }
+    .slide-bullets { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5; }
+    .slide-bullets li { display: flex; align-items: flex-start; gap: 10px; }
+    .slide-bullets li::before { content: "✦"; color: #38bdf8; flex-shrink: 0; }
+    .slide-notes {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+      font-size: 13.5px; color: #334155;
+    }
+    .slide-thumbs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+    .slide-thumb {
+      min-width: 150px; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--border);
+      background: #fff; cursor: pointer; font-size: 12px;
+    }
+    .slide-thumb.active { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* Video Storyboard & Player */
+    .video-workspace { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .video-player-box {
+      aspect-ratio: 16 / 9; background: #0f172a; border-radius: 18px; overflow: hidden;
+      position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      color: #fff; padding: 40px; text-align: center; box-shadow: var(--shadow-lg);
+    }
+    .video-bg-glow {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(99,102,241,0.35), transparent 60%),
+                  radial-gradient(circle at 75% 70%, rgba(16,185,129,0.25), transparent 55%);
+    }
+    .video-scene-content { position: relative; z-index: 2; max-width: 660px; }
+    .video-visual-emoji { font-size: 56px; margin-bottom: 14px; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .video-subtitle {
+      position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.72); padding: 8px 18px; border-radius: 8px;
+      font-size: 14px; max-width: 85%; z-index: 3; line-height: 1.5;
+    }
+    .video-controls-bar {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 50px;
+      background: rgba(15, 23, 42, 0.9); padding: 0 18px;
+      display: flex; align-items: center; gap: 14px; z-index: 4;
+    }
+    .play-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 6px 14px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .storyboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .scene-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer;
+    }
+    .scene-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px #c7d2fe; }
+
+    /* Quiz Styling */
+    .quiz-answer {
+      margin-top: 8px; padding: 8px 12px; border-radius: 8px;
+      background: var(--emerald-soft); color: #065f46; font-size: 13px; font-weight: 600;
+      display: none;
+    }
+    .show-answers .quiz-answer { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; place-items: center; z-index: 100; padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      background: #fff; border-radius: 16px; max-width: 480px; width: 100%;
+      padding: 24px; box-shadow: var(--shadow-lg);
+    }
+
+    /* Loader Animation */
+    .typing-dots span {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--primary); margin: 0 2px; animation: bounce 1.2s infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+      .mobile-menu-btn { display: inline-flex; }
+      .workspace-view.active { grid-template-columns: 1fr; grid-template-rows: 42% 58%; }
+      .chat-pane { border-right: none; border-bottom: 1px solid var(--border); }
+      .doc-paper { padding: 24px 20px; }
+    }
+
+    /* Print Styling */
+    @media print {
+      body * { visibility: hidden; }
+      #artifactBody, #artifactBody * { visibility: visible; }
+      #artifactBody { position: absolute; left: 0; top: 0; width: 100%; padding: 0; overflow: visible; }
+      .doc-paper { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">S</div>
+      <div>
+        <div class="brand-title">Sư Phạm Studio</div>
+        <div class="brand-sub">AI Workspace cho Nhà Giáo</div>
+      </div>
+    </div>
+
+    <div class="sidebar-actions">
+      <button class="btn-new-chat" onclick="goHome()">
+        <span>＋</span> Tạo học liệu mới
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Trợ lý AI chuyên biệt</div>
+      <div class="agent-item active" data-agent="lesson" onclick="selectAgent('lesson')">
+        <span>📄</span> Soạn Giáo án 5512 <span class="agent-badge">Hot</span>
+      </div>
+      <div class="agent-item" data-agent="slides" onclick="selectAgent('slides')">
+        <span>📊</span> Thiết kế Slide bài giảng
+      </div>
+      <div class="agent-item" data-agent="video" onclick="selectAgent('video')">
+        <span>🎬</span> Video & Kịch bản bài học
+      </div>
+      <div class="agent-item" data-agent="quiz" onclick="selectAgent('quiz')">
+        <span>📝</span> Ra Đề thi & Phiếu bài tập
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Dự án đã lưu</div>
+    </div>
+    <div class="history-list" id="historyList"></div>
+
+    <div class="sidebar-footer">
+      <button class="api-status-btn" onclick="openApiModal()">
+        <span><span class="dot dot-demo" id="apiDot"></span> <span id="apiStatusText">Chế độ Demo thông minh</span></span>
+        <span>⚙️</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <div class="breadcrumb">
+          <span id="topbarTitle">Không gian sáng tạo</span>
+          <span class="tag-pill" id="topbarBadge">Chuẩn GDPT 2018</span>
+        </div>
+      </div>
+      <div style="font-size: 12.5px; color: var(--text-muted); font-weight: 500;" id="topbarSubject">
+        Sẵn sàng hỗ trợ thầy/cô ✨
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <section class="home-view" id="homeView">
+      <div class="hero-header">
+        <div class="hero-pill">✨ Lấy cảm hứng từ Oreate AI — Dành riêng cho Giáo viên Việt Nam</div>
+        <h1 class="hero-title">Soạn giáo án, slide và video bài giảng chỉ trong vài giây</h1>
+        <p class="hero-desc">
+          Tự động chuẩn hóa theo Công văn 5512, bám sát chương trình GDPT 2018. Xuất thẳng file Word, trình chiếu Slide và mô phỏng Video có giọng đọc AI.
+        </p>
+      </div>
+
+      <!-- PROMPT COMPOSER -->
+      <div class="composer-card">
+        <div class="mode-tabs" id="modeTabs">
+          <button class="mode-tab active" data-agent="lesson" onclick="selectAgent('lesson')">📄 Giáo án (CV 5512)</button>
+          <button class="mode-tab" data-agent="slides" onclick="selectAgent('slides')">📊 Slide bài giảng</button>
+          <button class="mode-tab" data-agent="video" onclick="selectAgent('video')">🎬 Video bài giảng</button>
+          <button class="mode-tab" data-agent="quiz" onclick="selectAgent('quiz')">📝 Đề kiểm tra & Ma trận</button>
+        </div>
+
+        <textarea id="promptInput" class="prompt-textarea"
+          placeholder="Nhập tên bài học hoặc yêu cầu của thầy/cô... Ví dụ: Soạn giáo án Toán 8 bài Định lí Pythagore, có trò chơi khởi động và bài tập phân hóa."></textarea>
+
+        <div class="composer-controls">
+          <div class="selectors-group">
+            <select id="selGrade" class="mini-select">
+              <option value="Tiểu học (Lớp 1-5)">Tiểu học</option>
+              <option value="THCS (Lớp 6-9)" selected>THCS (Lớp 6-9)</option>
+              <option value="THPT (Lớp 10-12)">THPT (Lớp 10-12)</option>
+            </select>
+            <select id="selSubject" class="mini-select">
+              <option value="Toán học">Môn Toán</option>
+              <option value="Ngữ văn">Ngữ văn</option>
+              <option value="Tiếng Anh">Tiếng Anh</option>
+              <option value="Khoa học tự nhiên">KHTN / Vật lí / Hóa / Sinh</option>
+              <option value="Lịch sử & Địa lí">Lịch sử & Địa lí</option>
+              <option value="Tin học">Tin học</option>
+            </select>
+            <select id="selBook" class="mini-select">
+              <option value="Kết nối tri thức với cuộc sống">Kết nối tri thức</option>
+              <option value="Chân trời sáng tạo">Chân trời sáng tạo</option>
+              <option value="Cánh diều">Cánh diều</option>
+            </select>
+            <label class="upload-chip" title="Đính kèm tài liệu tham khảo (PDF/TXT)">
+              📎 <span id="fileNameLabel">Đính kèm SGK</span>
+              <input type="file" id="fileInput" hidden accept=".txt,.pdf,.doc,.docx" onchange="handleFileSelect(event)">
+            </label>
+          </div>
+
+          <button class="btn-generate" onclick="startGeneration()">
+            <span>✨ Khởi tạo ngay</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TEMPLATES SHOWCASE -->
+      <div class="templates-section">
+        <div class="section-header">
+          <h2 class="section-title">Mẫu học liệu phổ biến (Nhấn để xem thử ngay)</h2>
+        </div>
+        <div class="templates-grid">
+          <div class="template-card" onclick="runSample('lesson', 'Toán 8: Định lí Pythagore và ứng dụng thực tiễn', 'THCS (Lớp 6-9)', 'Toán học')">
+            <div class="tpl-icon" style="background: var(--primary-soft); color: var(--primary);">📄</div>
+            <div class="tpl-tag" style="color: var(--primary);">Giáo án 5512</div>
+            <div class="tpl-title">Toán 8: Định lí Pythagore & Ứng dụng</div>
+            <div class="tpl-desc">Đủ 4 hoạt động: Mở đầu, Hình thành kiến thức, Luyện tập, Vận dụng + Bảng phân chia nhiệm vụ.</div>
+          </div>
+
+          <div class="template-card" onclick="runSample('slides', 'Ngữ văn 10: Vẻ đẹp của Thần thoại Việt Nam', 'THPT (Lớp 10-12)', 'Ngữ văn')">
+            <div class="tpl-icon" style="background: var(--amber-soft); color: var(--amber);">📊</div>
+            <div class="tpl-tag" style="color: var(--amber);">Slide Bài giảng</div>
+            <div class="tpl-title">Ngữ văn 10: Thần thoại Việt Nam</div>
+            <div class="tpl-desc">Bộ 6 slide trình chiếu chuyên nghiệp, kèm ghi chú lời giảng (Speaker Notes) cho từng slide.</div>
+          </div>
+
+          <div class="template-card" onclick="runSample('video', 'KHTN 6: Cấu tạo và chức năng của Tế bào', 'THCS (Lớp 6-9)', 'Khoa học tự nhiên')">
+            <div class="tpl-icon" style="background: var(--rose-soft); color: var(--rose);">🎬</div>
+            <div class="tpl-tag" style="color: var(--rose);">Video AI Bài giảng</div>
+            <div class="tpl-title">KHTN 6: Thế giới Tế bào kỳ diệu</div>
+            <div class="tpl-desc">Kịch bản phân cảnh 4 phút kèm trình phát mô phỏng hoạt cảnh & giọng đọc thuyết minh tiếng Việt.</div>
+          </div>
+
+          <div class="template-card" onclick="runSample('quiz', 'Tiếng Anh 9: Local Community & Phrasal Verbs', 'THCS (Lớp 6-9)', 'Tiếng Anh')">
+            <div class="tpl-icon" style="background: var(--emerald-soft); color: var(--emerald);">📝</div>
+            <div class="tpl-tag" style="color: var(--emerald);">Đề kiểm tra</div>
+            <div class="tpl-title">Đề kiểm tra 15 phút Tiếng Anh 9</div>
+            <div class="tpl-desc">Kèm Ma trận đặc tả mức độ Nhận biết - Thông hiểu - Vận dụng và đáp án chi tiết.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPLIT-PANE WORKSPACE VIEW -->
+    <section class="workspace-view" id="workspaceView">
+      <!-- Left: AI Agent Co-pilot -->
+      <div class="chat-pane">
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="quick-refine">
+          <button class="refine-chip" onclick="refinePrompt('Thêm trò chơi khởi động 5 phút thu hút học sinh')">+ Trò chơi khởi động</button>
+          <button class="refine-chip" onclick="refinePrompt('Bổ sung bài tập phân hóa cho học sinh khá giỏi')">+ Bài tập nâng cao</button>
+          <button class="refine-chip" onclick="refinePrompt('Viết ngắn gọn, súc tích hơn để dễ dạy trong 45 phút')">⚡ Rút gọn 45 phút</button>
+        </div>
+
+        <div class="chat-input-box">
+          <input type="text" id="chatFollowUp" class="chat-input" placeholder="Yêu cầu AI chỉnh sửa thêm..." onkeydown="if(event.key==='Enter') sendFollowUp()">
+          <button class="btn-send-mini" onclick="sendFollowUp()">➤</button>
+        </div>
+      </div>
+
+      <!-- Right: Live Artifact Canvas -->
+      <div class="artifact-pane">
+        <div class="artifact-toolbar">
+          <div class="artifact-title-bar" id="artifactTitleBar">📄 Bản xem trước học liệu</div>
+          <div class="artifact-actions" id="artifactActions"></div>
+        </div>
+        <div class="artifact-body" id="artifactBody"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API KEY MODAL -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-card">
+      <h3 style="font-family: 'Plus Jakarta Sans'; font-size: 18px; margin-bottom: 8px;">Cấu hình AI Engine (Google Gemini)</h3>
+      <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
+        Mặc định ứng dụng chạy ở <strong>Chế độ Demo thông minh</strong>. Thầy/cô có thể nhập <strong>Gemini API Key</strong> (lấy miễn phí tại Google AI Studio) để AI soạn bài trực tiếp theo mọi chủ đề bất kỳ. Key chỉ lưu trên trình duyệt của thầy/cô.
+      </p>
+      <input type="password" id="geminiKeyInput" class="chat-input" style="width: 100%; margin-bottom: 14px;" placeholder="Dán Gemini API Key (AIzaSy...) vào đây">
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="tool-btn" onclick="clearApiKey()">Dùng chế độ Demo</button>
+        <button class="tool-btn" onclick="closeApiModal()">Đóng</button>
+        <button class="tool-btn tool-btn-primary" onclick="saveApiKey()">Lưu API Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= STATE MANAGEMENT =================
+    const state = {
+      agent: 'lesson',
+      view: 'home',
+      grade: 'THCS (Lớp 6-9)',
+      subject: 'Toán học',
+      book: 'Kết nối tri thức với cuộc sống',
+      attachedFileText: '',
+      currentProject: null,
+      slideIndex: 0,
+      slideThemeDark: true,
+      videoSceneIdx: 0,
+      videoPlaying: false,
+      videoTimer: null,
+      showQuizAnswers: false,
+      apiKey: localStorage.getItem('supham_gemini_key') || '',
+      projects: JSON.parse(localStorage.getItem('supham_projects') || '[]')
+    };
+
+    const AGENT_META = {
+      lesson: { name: 'Giáo án 5512', icon: '📄', placeholder: 'Nhập tên bài học... VD: Soạn giáo án Toán 8 bài Định lí Pythagore, tích hợp hoạt động nhóm.' },
+      slides: { name: 'Slide Bài giảng', icon: '📊', placeholder: 'Nhập chủ đề bài giảng... VD: Thiết kế 6 slide dạy bài Thần thoại Việt Nam Ngữ văn 10.' },
+      video:  { name: 'Video Bài giảng', icon: '🎬', placeholder: 'Nhập nội dung video... VD: Tạo kịch bản video 4 phút giải thích Cấu tạo tế bào KHTN 6.' },
+      quiz:   { name: 'Đề thi & Phiếu BT', icon: '📝', placeholder: 'Nhập yêu cầu ra đề... VD: Tạo đề kiểm tra 15 phút Tiếng Anh 9 Unit 1 kèm ma trận và đáp án.' }
+    };
+
+    // ================= INITIALIZATION =================
+    function init() {
+      updateApiIndicator();
+      renderHistory();
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function selectAgent(agent) {
+      state.agent = agent;
+      document.querySelectorAll('.agent-item, .mode-tab').forEach(el => {
+        el.classList.toggle('active', el.dataset.agent === agent);
+      });
+      document.getElementById('promptInput').placeholder = AGENT_META[agent].placeholder;
+      if (state.view === 'workspace') goHome();
+      if (window.innerWidth <= 960) document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function goHome() {
+      stopVideoPlayback();
+      state.view = 'home';
+      document.getElementById('homeView').style.display = 'flex';
+      document.getElementById('workspaceView').classList.remove('active');
+      document.getElementById('topbarTitle').textContent = 'Không gian sáng tạo';
+      document.getElementById('topbarBadge').textContent = 'Chuẩn GDPT 2018';
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('fileNameLabel').textContent = file.name.slice(0, 16) + (file.name.length > 16 ? '...' : '');
+      if (file.type === 'text/plain') {
+        const reader = new FileReader();
+        reader.onload = ev => { state.attachedFileText = ev.target.result.slice(0, 4000); };
+        reader.readAsText(file);
+      } else {
+        state.attachedFileText = `[Tài liệu đính kèm: ${file.name}]`;
+      }
+    }
+
+    // ================= GENERATION ENGINE =================
+    function runSample(agent, prompt, grade, subject) {
+      selectAgent(agent);
+      document.getElementById('promptInput').value = prompt;
+      document.getElementById('selGrade').value = grade;
+      document.getElementById('selSubject').value = subject;
+      startGeneration();
+    }
+
+    async function startGeneration() {
+      const prompt = document.getElementById('promptInput').value.trim();
+      if (!prompt) {
+        alert('Thầy/cô vui lòng nhập tên bài học hoặc chủ đề cần soạn!');
+        document.getElementById('promptInput').focus();
+        return;
+      }
+
+      state.grade = document.getElementById('selGrade').value;
+      state.subject = document.getElementById('selSubject').value;
+      state.book = document.getElementById('selBook').value;
+
+      // Switch to workspace view
+      state.view = 'workspace';
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('workspaceView').classList.add('active');
+      document.getElementById('topbarTitle').textContent = prompt.slice(0, 48) + (prompt.length > 48 ? '...' : '');
+      document.getElementById('topbarBadge').textContent = AGENT_META[state.agent].name;
+      document.getElementById('topbarSubject').textContent = `${state.subject} • ${state.grade}`;
+
+      const projectId = 'proj_' + Date.now();
+      state.currentProject = {
+        id: projectId,
+        agent: state.agent,
+        title: prompt,
+        grade: state.grade,
+        subject: state.subject,
+        book: state.book,
+        messages: [{ role: 'user', text: prompt }],
+        artifact: null,
+        createdAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      renderChatLoading();
+      renderArtifactLoading();
+
+      try {
+        let result;
+        if (state.apiKey) {
+          result = await callGeminiAI(prompt, state.agent);
+        } else {
+          await sleep(1100);
+          result = generateSmartMock(prompt, state.agent);
+        }
+
+        state.currentProject.artifact = result;
+        state.currentProject.messages.push({
+          role: 'ai',
+          steps: [
+            `Phân tích chương trình ${state.book} (${state.grade})`,
+            `Cấu trúc học liệu chuẩn ${AGENT_META[state.agent].name}`,
+            `Hoàn tất trình bày & tối ưu giảng dạy`
+          ],
+          text: `Tôi đã hoàn thành <strong>${AGENT_META[state.agent].name}</strong> cho chủ đề <em>"${escapeHtml(prompt)}"</em>. Thầy/cô có thể chỉnh sửa trực tiếp ở khung bên phải hoặc nhắn cho tôi nếu muốn thêm trò chơi, ví dụ hay xuất file Word.`
+        });
+
+        saveProject(state.currentProject);
+        renderChat();
+        renderArtifact();
+      } catch (err) {
+        console.error(err);
+        state.currentProject.messages.push({
+          role: 'ai',
+          text: `⚠️ Có lỗi khi kết nối Gemini API (${err.message}). Đang chuyển sang dữ liệu mẫu dự phòng để thầy/cô tiếp tục làm việc.`
+        });
+        state.currentProject.artifact = generateSmartMock(prompt, state.agent);
+        renderChat();
+        renderArtifact();
+      }
+    }
+
+    async function sendFollowUp() {
+      const input = document.getElementById('chatFollowUp');
+      const text = input.value.trim();
+      if (!text || !state.currentProject) return;
+      input.value = '';
+      refinePrompt(text);
+    }
+
+    async function refinePrompt(instruction) {
+      if (!state.currentProject) return;
+      state.currentProject.messages.push({ role: 'user', text: instruction });
+      renderChatLoading();
+
+      if (state.apiKey) {
+        try {
+          const combinedPrompt = `Bài gốc: ${state.currentProject.title}. Yêu cầu chỉnh sửa thêm: ${instruction}`;
+          const updated = await callGeminiAI(combinedPrompt, state.currentProject.agent);
+          state.currentProject.artifact = updated;
+        } catch (e) {
+          applyMockRefinement(instruction);
+        }
+      } else {
+        await sleep(800);
+        applyMockRefinement(instruction);
+      }
+
+      state.currentProject.messages.push({
+        role: 'ai',
+        steps: ['Tiếp nhận yêu cầu tinh chỉnh', 'Cập nhật nội dung vào bản thảo'],
+        text: `Đã cập nhật học liệu theo yêu cầu: <em>"${escapeHtml(instruction)}"</em>. Thầy/cô kiểm tra ở khung bên phải nhé!`
+      });
+      saveProject(state.currentProject);
+      renderChat();
+      renderArtifact();
+    }
+
+    function applyMockRefinement(instruction) {
+      const art = state.currentProject.artifact;
+      if (art.type === 'lesson' || art.type === 'quiz') {
+        art.html += `
+          <h2>✨ Bổ sung theo yêu cầu giáo viên</h2>
+          <p><strong>Yêu cầu:</strong> ${escapeHtml(instruction)}</p>
+          <ul>
+            <li><strong>Gợi ý triển khai trên lớp:</strong> Tổ chức hoạt động cặp đôi trong 5 phút, sử dụng phiếu học tập nhanh hoặc công cụ hỏi đáp trực tiếp (Quizizz/Kahoot) để tăng tương tác.</li>
+            <li><strong>Tiêu chí đánh giá:</strong> Học sinh trình bày rõ lập luận, liên hệ được với kiến thức trọng tâm của bài học.</li>
+          </ul>`;
+      } else if (art.type === 'slides') {
+        art.slides.push({
+          tag: 'BỔ SUNG TƯƠNG TÁC',
+          title: 'Hoạt động mở rộng: ' + instruction.slice(0, 45),
+          bullets: [
+            'Thảo luận nhóm nhanh trong 3 phút theo kỹ thuật Khăn trải bàn.',
+            'Đại diện 2 nhóm trình bày kết quả và nhận xét chéo.',
+            'Giáo viên chốt kiến thức trọng tâm và cộng điểm khuyến khích.'
+          ],
+          note: 'Slide được bổ sung tự động theo yêu cầu tinh chỉnh của giáo viên.'
+        });
+        state.slideIndex = art.slides.length - 1;
+      } else if (art.type === 'video') {
+        art.scenes.push({
+          time: '04:00 - 04:45',
+          emoji: '🎯',
+          title: 'Phần mở rộng: ' + instruction.slice(0, 35),
+          narration: `Và để khắc sâu hơn nội dung vừa học, các em hãy cùng thực hiện thử thách nhanh sau đây cùng thầy cô nhé!`
+        });
+      }
+    }
+
+    // ================= GEMINI LIVE API CALL =================
+    async function callGeminiAI(prompt, agent) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+      const context = `Cấp học: ${state.grade}, Môn: ${state.subject}, Bộ sách: ${state.book}. ${state.attachedFileText ? 'Tài liệu đính kèm: ' + state.attachedFileText : ''}`;
+
+      let schemaInstruction = '';
+      if (agent === 'lesson') {
+        schemaInstruction = `Trả về JSON duy nhất với cấu trúc: {"type":"lesson","title":"Tên bài học","html":"Mã HTML sạch gồm h1, div.doc-meta, h2, h3, ul, table.doc-table soạn giáo án chuẩn Công văn 5512 với I. Mục tiêu, II. Thiết bị dạy học, III. Tiến trình dạy học (4 hoạt động rõ ràng: Mở đầu, Hình thành kiến thức, Luyện tập, Vận dụng)"}.`;
+      } else if (agent === 'slides') {
+        schemaInstruction = `Trả về JSON duy nhất: {"type":"slides","title":"Tên bộ slide","slides":[{"tag":"NHÃN NGẮN","title":"Tiêu đề slide","bullets":["Ý 1","Ý 2","Ý 3"],"note":"Lời giảng cho giáo viên"}]}. Tạo từ 5 đến 6 slide.`;
+      } else if (agent === 'video') {
+        schemaInstruction = `Trả về JSON duy nhất: {"type":"video","title":"Tên video bài giảng","scenes":[{"time":"00:00 - 00:45","emoji":"1 biểu tượng emoji","title":"Tiêu đề phân cảnh","narration":"Lời thoại thuyết minh tiếng Việt tự nhiên, truyền cảm của giáo viên"}]}. Tạo 4 đến 5 phân cảnh.`;
+      } else {
+        schemaInstruction = `Trả về JSON duy nhất: {"type":"quiz","title":"Tên đề kiểm tra","html":"Mã HTML sạch gồm h1, div.doc-meta, bảng Ma trận đề table.doc-table, phần Trắc nghiệm (5 câu có <div class='quiz-answer'>Đáp án & giải thích</div>) và phần Tự luận kèm hướng dẫn chấm trong <div class='quiz-answer'>"}.`;
+      }
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `Bạn là chuyên gia sư phạm Việt Nam xuất sắc. Hãy soạn học liệu cho giáo viên. ${context}. Yêu cầu: "${prompt}". ${schemaInstruction} CHỈ TRẢ VỀ JSON HỢP LỆ, không bọc markdown.`
+            }]
+          }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const rawText = data.candidates[0].content.parts[0].text;
+      return JSON.parse(rawText);
+    }
+
+    // ================= SMART DEMO GENERATOR =================
+    function generateSmartMock(prompt, agent) {
+      const topic = prompt;
+      const meta = `${state.subject} • ${state.grade} • Bộ sách: ${state.book}`;
+
+      if (agent === 'lesson') {
+        return {
+          type: 'lesson',
+          title: topic,
+          html: `
+            <h1>KẾ HOẠCH BÀI DẠY (CÔNG VĂN 5512)</h1>
+            <div class="doc-meta"><strong>Chủ đề:</strong> ${escapeHtml(topic)}<br>${meta} • Thời lượng: 45 phút</div>
+
+            <h2>I. MỤC TIÊU BÀI HỌC</h2>
+            <ul>
+              <li><strong>Kiến thức:</strong> Học sinh nắm vững khái niệm cốt lõi, bản chất và ý nghĩa thực tiễn của <em>${escapeHtml(topic)}</em>.</li>
+              <li><strong>Năng lực:</strong> Phát triển năng lực tự học, giao tiếp hợp tác nhóm và năng lực giải quyết vấn đề gắn với thực tế đời sống.</li>
+              <li><strong>Phẩm chất:</strong> Trung thực trong báo cáo kết quả, chăm chỉ, có trách nhiệm với nhiệm vụ chung của nhóm.</li>
+            </ul>
+
+            <h2>II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU</h2>
+            <ul>
+              <li><strong>Giáo viên:</strong> Máy tính, máy chiếu, Slide bài giảng tương tác, phiếu học tập số 1 & 2.</li>
+              <li><strong>Học sinh:</strong> SGK ${state.book}, vở ghi, dụng cụ học tập theo nhóm.</li>
+            </ul>
+
+            <h2>III. TIẾN TRÌNH DẠY HỌC</h2>
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th style="width: 24%">Hoạt động & Thời gian</th>
+                  <th style="width: 38%">Hoạt động của Giáo viên & Học sinh</th>
+                  <th style="width: 38%">Sản phẩm dự kiến</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Mở đầu / Khởi động</strong><br><em>(5 phút)</em></td>
+                  <td>GV đưa ra tình huống thực tế hoặc câu hỏi gợi mở liên quan đến <em>${escapeHtml(topic)}</em>. HS suy nghĩ cá nhân và chia sẻ nhanh trong 2 phút.</td>
+                  <td>HS nhận diện được vấn đề cần khám phá, tạo tâm thế hứng thú bước vào bài mới.</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Hình thành kiến thức</strong><br><em>(18 phút)</em></td>
+                  <td>GV chia lớp thành 4 nhóm thực hiện Phiếu học tập số 1 (kỹ thuật Khăn trải bàn). Các nhóm thảo luận, đại diện lên bảng trình bày và nhận xét chéo.</td>
+                  <td>HS rút ra được nội dung trọng tâm, quy tắc/công thức/luận điểm chính và ghi chép vào vở.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Luyện tập</strong><br><em>(14 phút)</em></td>
+                  <td>HS làm việc cặp đôi giải quyết các bài tập cơ bản và câu hỏi trắc nghiệm củng cố. GV quan sát, hỗ trợ học sinh gặp khó khăn.</td>
+                  <td>Hoàn thành tối thiểu 80% bài tập vận dụng trực tiếp tại lớp.</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Vận dụng</strong><br><em>(8 phút)</em></td>
+                  <td>GV giao nhiệm vụ liên hệ thực tế tại địa phương/gia đình để HS chuẩn bị cho tiết sau hoặc báo cáo sản phẩm học tập.</td>
+                  <td>Bản tóm tắt ngắn hoặc sản phẩm ứng dụng thực tiễn của cá nhân/nhóm.</td>
+                </tr>
+              </tbody>
+            </table>`
+        };
+      }
+
+      if (agent === 'slides') {
+        state.slideIndex = 0;
+        return {
+          type: 'slides',
+          title: topic,
+          slides: [
+            {
+              tag: `${state.subject.toUpperCase()} • ${state.grade.toUpperCase()}`,
+              title: topic,
+              bullets: [
+                `Bộ sách: ${state.book}`,
+                'Mục tiêu: Hiểu bản chất — Thực hành thành thạo — Vận dụng sáng tạo',
+                'Giáo viên biên soạn: Sư Phạm Studio AI'
+              ],
+              note: 'Chào cả lớp, hôm nay chúng ta cùng khám phá một chủ đề rất thú vị và gần gũi với thực tế.'
+            },
+            {
+              tag: 'HOẠT ĐỘNG 1 • KHỞI ĐỘNG (5 PHÚT)',
+              title: 'Tình huống gợi mở từ thực tiễn',
+              bullets: [
+                'Quan sát hình ảnh/ví dụ thực tế liên quan đến chủ đề bài học.',
+                'Câu hỏi nhanh: Em nhận thấy quy luật hay điểm đặc biệt nào?',
+                'Chia sẻ suy nghĩ với bạn cùng bàn trong 60 giây.'
+              ],
+              note: 'Khuyến khích 2-3 học sinh phát biểu tự do, không vội đánh giá đúng sai ngay lập tức.'
+            },
+            {
+              tag: 'HOẠT ĐỘNG 2 • KIẾN THỨC TRỌNG TÂM',
+              title: 'Khám phá nội dung cốt lõi',
+              bullets: [
+                'Khái niệm & đặc điểm nhận diện quan trọng nhất của bài học.',
+                'Mối liên hệ giữa các yếu tố cấu thành vấn đề.',
+                'Ví dụ minh họa trực quan giúp ghi nhớ nhanh tại lớp.'
+              ],
+              note: 'Giáo viên dừng lại nhấn mạnh từ khóa chính để học sinh ghi vào vở.'
+            },
+            {
+              tag: 'HOẠT ĐỘNG 3 • THẢO LUẬN NHÓM',
+              title: 'Nhiệm vụ Phiếu học tập (8 phút)',
+              bullets: [
+                'Nhóm 1 & 2: Phân tích ví dụ cơ bản và rút ra nhận xét.',
+                'Nhóm 3 & 4: Giải quyết tình huống mở rộng nâng cao.',
+                'Trình bày kết quả ngắn gọn trong 1 phút/nhóm.'
+              ],
+              note: 'Bật đồng hồ đếm ngược 8 phút, đi quanh lớp để gợi ý cho các nhóm.'
+            },
+            {
+              tag: 'HOẠT ĐỘNG 4 • TỔNG KẾT & DẶN DÒ',
+              title: 'Ghi nhớ nhanh & Nhiệm vụ về nhà',
+              bullets: [
+                'Hệ thống hóa 3 ý cốt lõi của bài học hôm nay.',
+                'Hoàn thành bài tập luyện tập trong Sách bài tập.',
+                'Chuẩn bị nội dung khám phá cho tiết học tiếp theo.'
+              ],
+              note: 'Tổng kết giờ học, khen ngợi các nhóm tích cực.'
+            }
+          ]
+        };
+      }
+
+      if (agent === 'video') {
+        state.videoSceneIdx = 0;
+        return {
+          type: 'video',
+          title: topic,
+          scenes: [
+            {
+              time: '00:00 - 00:40',
+              emoji: '👋',
+              title: 'Mở đầu & Đặt vấn đề',
+              narration: `Xin chào các em học sinh! Trong bài học ngày hôm nay, chúng ta sẽ cùng nhau khám phá chủ đề: ${topic}. Hãy cùng quan sát xem kiến thức này xuất hiện thú vị như thế nào trong cuộc sống quanh ta nhé!`
+            },
+            {
+              time: '00:40 - 01:50',
+              emoji: '🔬',
+              title: 'Giải mã kiến thức cốt lõi',
+              narration: `Đầu tiên, các em hãy tập trung vào nguyên lý quan trọng nhất của bài học. Khi ta kết nối các dữ kiện lại với nhau, mọi thứ trở nên vô cùng logic và dễ hiểu. Hãy ghi chú lại từ khóa trọng tâm trên màn hình.`
+            },
+            {
+              time: '01:50 - 03:10',
+              emoji: '💡',
+              title: 'Ví dụ minh họa trực quan',
+              narration: `Để hiểu sâu hơn, hãy cùng xét một ví dụ thực tế ngay sau đây. Các em có thể tạm dừng video trong mười giây để tự suy nghĩ đáp án trước khi xem lời giải chi tiết nhé!`
+            },
+            {
+              time: '03:10 - 04:00',
+              emoji: '🏆',
+              title: 'Tổng kết & Thử thách cuối bài',
+              narration: `Tuyệt vời! Vậy là chúng ta đã nắm trọn vẹn kiến thức về ${topic}. Các em đừng quên hoàn thành bài tập vận dụng để ghi nhớ bài học thật lâu. Hẹn gặp lại các em ở video bài giảng tiếp theo!`
+            }
+          ]
+        };
+      }
+
+      // Quiz / Exam
+      state.showQuizAnswers = false;
+      return {
+        type: 'quiz',
+        title: topic,
+        html: `
+          <h1>ĐỀ KIỂM TRA & PHIẾU BÀI TẬP</h1>
+          <div class="doc-meta"><strong>Chủ đề:</strong> ${escapeHtml(topic)}<br>${meta} • Thời gian: 15 phút</div>
+
+          <h2>I. MA TRẬN ĐẶC TẢ NHANH</h2>
+          <table class="doc-table">
+            <thead>
+              <tr><th>Mức độ nhận thức</th><th>Số câu</th><th>Tỉ lệ điểm</th><th>Mục tiêu đánh giá</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Nhận biết</td><td>2 câu TN</td><td>40%</td><td>Nhớ được khái niệm, đặc điểm cơ bản</td></tr>
+              <tr><td>Thông hiểu</td><td>2 câu TN</td><td>30%</td><td>Giải thích, phân biệt được ví dụ đúng</td></tr>
+              <tr><td>Vận dụng</td><td>1 câu Tự luận</td><td>30%</td><td>Áp dụng giải quyết tình huống thực tế</td></tr>
+            </tbody>
+          </table>
+
+          <h2>II. PHẦN TRẮC NGHIỆM (7,0 điểm)</h2>
+          <p><strong>Câu 1 (Nhận biết):</strong> Nội dung nào sau đây phản ánh đúng nhất trọng tâm của chủ đề <em>${escapeHtml(topic)}</em>?</p>
+          <ul>
+            <li>A. Phương án gây nhiễu thứ nhất</li>
+            <li>B. Khẳng định chính xác bám sát kiến thức chuẩn SGK ${state.book}</li>
+            <li>C. Khẳng định chưa đầy đủ điều kiện</li>
+            <li>D. Phương án trái ngược với bản chất bài học</li>
+          </ul>
+          <div class="quiz-answer">✅ Đáp án đúng: B — Vì phản ánh đúng định nghĩa chuẩn trong chương trình GDPT 2018.</div>
+
+          <p style="margin-top:12px;"><strong>Câu 2 (Thông hiểu):</strong> Khi áp dụng kiến thức vào tình huống thực tiễn, bước đầu tiên học sinh cần thực hiện là gì?</p>
+          <ul>
+            <li>A. Xác định dữ kiện đề bài và yêu cầu cốt lõi</li>
+            <li>B. Ghi nhớ máy móc không cần phân tích</li>
+            <li>C. Bỏ qua điều kiện ràng buộc</li>
+            <li>D. Chọn ngẫu nhiên kết quả</li>
+          </ul>
+          <div class="quiz-answer">✅ Đáp án đúng: A — Luôn xác định giả thiết và mục tiêu trước khi xử lý.</div>
+
+          <h2>III. PHẦN TỰ LUẬN (3,0 điểm)</h2>
+          <p><strong>Câu 3 (Vận dụng):</strong> Hãy trình bày một ví dụ thực tế minh họa cho <em>${escapeHtml(topic)}</em> và giải thích ngắn gọn (5-7 dòng) lý do em lựa chọn ví dụ đó.</p>
+          <div class="quiz-answer">✅ Hướng dẫn chấm: Nêu được ví dụ phù hợp (1,5 điểm) + Giải thích đúng bản chất khoa học, trình bày mạch lạc (1,5 điểm).</div>`
+      };
+    }
+
+    // ================= RENDERING FUNCTIONS =================
+    function renderChatLoading() {
+      const box = document.getElementById('chatMessages');
+      renderChat();
+      box.innerHTML += `
+        <div class="msg-ai">
+          <div style="display:flex; align-items:center; gap:8px; font-weight:600; color:var(--primary);">
+            AI Agent đang xử lý <span class="typing-dots"><span></span><span></span><span></span></span>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Đang đối chiếu khung chương trình ${state.book}...</div>
+        </div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      if (!state.currentProject) return;
+      box.innerHTML = state.currentProject.messages.map(m => {
+        if (m.role === 'user') return `<div class="msg-user">${escapeHtml(m.text)}</div>`;
+        let stepsHtml = '';
+        if (m.steps) {
+          stepsHtml = `<div class="agent-steps">` + m.steps.map(s => `<div class="step-row"><span class="step-check">✓</span> ${escapeHtml(s)}</div>`).join('') + `</div>`;
+        }
+        return `<div class="msg-ai">${stepsHtml}<div>${m.text}</div></div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderArtifactLoading() {
+      document.getElementById('artifactActions').innerHTML = '';
+      document.getElementById('artifactBody').innerHTML = `
+        <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text-muted); gap:12px;">
+          <div style="font-size:36px;">✨</div>
+          <div style="font-weight:600; font-size:15px;">Đang kiến tạo không gian học liệu...</div>
+        </div>`;
+    }
+
+    function renderArtifact() {
+      const art = state.currentProject?.artifact;
+      if (!art) return;
+      const body = document.getElementById('artifactBody');
+      const actions = document.getElementById('artifactActions');
+      const titleBar = document.getElementById('artifactTitleBar');
+
+      if (art.type === 'lesson' || art.type === 'quiz') {
+        titleBar.innerHTML = art.type === 'lesson' ? '📄 Giáo án (Có thể nhấp trực tiếp vào văn bản để sửa)' : '📝 Đề kiểm tra & Đáp án';
+        actions.innerHTML = `
+          ${art.type === 'quiz' ? `<button class="tool-btn" onclick="toggleAnswers()">👁️ ${state.showQuizAnswers ? 'Ẩn đáp án' : 'Hiện đáp án'}</button>` : ''}
+          <button class="tool-btn" onclick="copyArtifactText()">📋 Sao chép</button>
+          <button class="tool-btn" onclick="window.print()">🖨️ In / PDF</button>
+          <button class="tool-btn tool-btn-primary" onclick="exportToWord()">⬇️ Tải file Word (.doc)</button>
+        `;
+        body.innerHTML = `<div class="doc-paper ${state.showQuizAnswers ? 'show-answers' : ''}" id="editableDoc" contenteditable="true">${art.html}</div>`;
+      }
+      else if (art.type === 'slides') {
+        const s = art.slides[state.slideIndex] || art.slides[0];
+        titleBar.innerHTML = `📊 Trình chiếu Slide (${state.slideIndex + 1}/${art.slides.length})`;
+        actions.innerHTML = `
+          <button class="tool-btn" onclick="toggleSlideTheme()">🎨 Đổi nền</button>
+          <button class="tool-btn" onclick="prevSlide()">◀ Trước</button>
+          <button class="tool-btn" onclick="nextSlide()">Sau ▶</button>
+          <button class="tool-btn tool-btn-primary" onclick="exportSlidesHtml()">⬇️ Tải bản trình chiếu</button>
+        `;
+        body.innerHTML = `
+          <div class="slides-workspace">
+            <div class="slide-stage ${state.slideThemeDark ? '' : 'theme-light'}">
+              <div class="slide-tag">${escapeHtml(s.tag)}</div>
+              <div class="slide-heading">${escapeHtml(s.title)}</div>
+              <ul class="slide-bullets">
+                ${s.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
+              </ul>
+              <div class="slide-num-badge">Slide ${state.slideIndex + 1} / ${art.slides.length}</div>
+            </div>
+            <div class="slide-notes">
+              <strong>🎙️ Ghi chú lời giảng (Speaker Notes):</strong> ${escapeHtml(s.note)}
+            </div>
+            <div class="slide-thumbs">
+              ${art.slides.map((sl, i) => `
+                <div class="slide-thumb ${i === state.slideIndex ? 'active' : ''}" onclick="goSlide(${i})">
+                  <div style="font-weight:700; color:var(--primary); margin-bottom:3px;">Slide ${i + 1}</div>
+                  <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(sl.title)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+      else if (art.type === 'video') {
+        const sc = art.scenes[state.videoSceneIdx] || art.scenes[0];
+        titleBar.innerHTML = `🎬 Video Bài giảng AI (${art.scenes.length} phân cảnh)`;
+        actions.innerHTML = `
+          <button class="tool-btn" onclick="exportVideoScript()">⬇️ Tải kịch bản (.doc)</button>
+        `;
+        body.innerHTML = `
+          <div class="video-workspace">
+            <div class="video-player-box">
+              <div class="video-bg-glow"></div>
+              <div class="video-scene-content">
+                <div class="video-visual-emoji">${sc.emoji}</div>
+                <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.1em; color:#a5b4fc; margin-bottom:6px;">Cảnh ${state.videoSceneIdx + 1} • ${sc.time}</div>
+                <h2 style="font-family:'Plus Jakarta Sans'; font-size:26px; font-weight:800;">${escapeHtml(sc.title)}</h2>
+              </div>
+              <div class="video-subtitle">${escapeHtml(sc.narration)}</div>
+              <div class="video-controls-bar">
+                <button class="play-btn" onclick="toggleVideoPlay()">${state.videoPlaying ? '⏸ Tạm dừng' : '▶ Phát bài giảng (Kèm giọng đọc)'}</button>
+                <span style="font-size:12.5px; color:#cbd5e1;">Đang chọn: Phân cảnh ${state.videoSceneIdx + 1} / ${art.scenes.length}</span>
+              </div>
+            </div>
+
+            <div class="storyboard-grid">
+              ${art.scenes.map((item, idx) => `
+                <div class="scene-card ${idx === state.videoSceneIdx ? 'active' : ''}" onclick="selectVideoScene(${idx})">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--primary); font-weight:700; margin-bottom:6px;">
+                    <span>${item.emoji} Cảnh ${idx + 1}</span><span>${item.time}</span>
+                  </div>
+                  <div style="font-weight:700; font-size:14px; margin-bottom:6px;">${escapeHtml(item.title)}</div>
+                  <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${escapeHtml(item.narration)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+    }
+
+    // ================= INTERACTIVE HELPERS =================
+    function toggleAnswers() { state.showQuizAnswers = !state.showQuizAnswers; renderArtifact(); }
+    function prevSlide() { if (state.slideIndex > 0) { state.slideIndex--; renderArtifact(); } }
+    function nextSlide() {
+      const len = state.currentProject.artifact.slides.length;
+      if (state.slideIndex < len - 1) { state.slideIndex++; renderArtifact(); }
+    }
+    function goSlide(i) { state.slideIndex = i; renderArtifact(); }
+    function toggleSlideTheme() { state.slideThemeDark = !state.slideThemeDark; renderArtifact(); }
+
+    function selectVideoScene(idx) {
+      stopVideoPlayback();
+      state.videoSceneIdx = idx;
+      renderArtifact();
+    }
+
+    function toggleVideoPlay() {
+      if (state.videoPlaying) {
+        stopVideoPlayback();
+        renderArtifact();
+      } else {
+        state.videoPlaying = true;
+        renderArtifact();
+        playCurrentSceneVoice();
+      }
+    }
+
+    function playCurrentSceneVoice() {
+      if (!state.videoPlaying) return;
+      const scenes = state.currentProject.artifact.scenes;
+      const sc = scenes[state.videoSceneIdx];
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(sc.narration);
+        utter.lang = 'vi-VN';
+        utter.rate = 1.0;
+        utter.onend = () => {
+          if (!state.videoPlaying) return;
+          if (state.videoSceneIdx < scenes.length - 1) {
+            state.videoSceneIdx++;
+            renderArtifact();
+            playCurrentSceneVoice();
+          } else {
+            state.videoPlaying = false;
+            renderArtifact();
+          }
+        };
+        window.speechSynthesis.speak(utter);
+      } else {
+        state.videoTimer = setTimeout(() => {
+          if (state.videoSceneIdx < scenes.length - 1) {
+            state.videoSceneIdx++;
+            renderArtifact();
+            playCurrentSceneVoice();
+          } else {
+            state.videoPlaying = false;
+            renderArtifact();
+          }
+        }, 5000);
+      }
+    }
+
+    function stopVideoPlayback() {
+      state.videoPlaying = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearTimeout(state.videoTimer);
+    }
+
+    // ================= EXPORT & STORAGE =================
+    function exportToWord() {
+      const docEl = document.getElementById('editableDoc');
+      if (!docEl) return;
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Học liệu</title>
+        <style>body{font-family:'Times New Roman',serif;line-height:1.5;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #000;padding:6px;}</style>
+        </head><body>${docEl.innerHTML}</body></html>`;
+      downloadBlob(htmlContent, `${slugify(state.currentProject.title)}.doc`, 'application/msword');
+    }
+
+    function exportSlidesHtml() {
+      const slides = state.currentProject.artifact.slides;
+      const html = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${escapeHtml(state.currentProject.title)}</title>
+        <style>body{font-family:sans-serif;background:#0f172a;color:#fff;margin:0;padding:40px;} .s{background:#1e1b4b;padding:48px;border-radius:16px;margin-bottom:32px;max-width:900px;margin-inline:auto;}</style>
+        </head><body>${slides.map((s,i)=>`<div class="s"><small>SLIDE ${i+1} • ${escapeHtml(s.tag)}</small><h1>${escapeHtml(s.title)}</h1><ul>${s.bullets.map(b=>`<li>${escapeHtml(b)}</li>`).join('')}</ul><p><em>Lời giảng: ${escapeHtml(s.note)}</em></p></div>`).join('')}</body></html>`;
+      downloadBlob(html, `slides-${slugify(state.currentProject.title)}.html`, 'text/html');
+    }
+
+    function exportVideoScript() {
+      const scenes = state.currentProject.artifact.scenes;
+      const html = `<html><head><meta charset='utf-8'></head><body><h1>KỊCH BẢN VIDEO: ${escapeHtml(state.currentProject.title)}</h1>` +
+        scenes.map((s, i) => `<h3>Cảnh ${i+1} (${s.time}): ${escapeHtml(s.title)}</h3><p><strong>Lời thoại:</strong> ${escapeHtml(s.narration)}</p>`).join('') + `</body></html>`;
+      downloadBlob(html, `kich-ban-${slugify(state.currentProject.title)}.doc`, 'application/msword');
+    }
+
+    function copyArtifactText() {
+      const docEl = document.getElementById('editableDoc');
+      if (!docEl) return;
+      navigator.clipboard.writeText(docEl.innerText);
+      alert('Đã sao chép toàn bộ nội dung vào bộ nhớ tạm!');
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob(['\ufeff', content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function saveProject(proj) {
+      const idx = state.projects.findIndex(p => p.id === proj.id);
+      if (idx >= 0) state.projects[idx] = proj;
+      else state.projects.unshift(proj);
+      state.projects = state.projects.slice(0, 15);
+      localStorage.setItem('supham_projects', JSON.stringify(state.projects));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      if (state.projects.length === 0) {
+        list.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); padding:8px 10px;">Chưa có dự án nào được lưu.</div>`;
+        return;
+      }
+      list.innerHTML = state.projects.map(p => `
+        <div class="history-item ${state.currentProject?.id === p.id ? 'active' : ''}" onclick="loadProject('${p.id}')">
+          <span>${AGENT_META[p.agent]?.icon || '📄'}</span>
+          <span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.title)}</span>
+        </div>
+      `).join('');
+    }
+
+    function loadProject(id) {
+      const proj = state.projects.find(p => p.id === id);
+      if (!proj) return;
+      stopVideoPlayback();
+      state.currentProject = JSON.parse(JSON.stringify(proj));
+      state.agent = proj.agent;
+      state.view = 'workspace';
+      state.slideIndex = 0;
+      state.videoSceneIdx = 0;
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('workspaceView').classList.add('active');
+      document.getElementById('topbarTitle').textContent = proj.title.slice(0, 48);
+      document.getElementById('topbarBadge').textContent = AGENT_META[proj.agent].name;
+      document.getElementById('topbarSubject').textContent = `${proj.subject} • ${proj.grade}`;
+      renderHistory();
+      renderChat();
+      renderArtifact();
+    }
+
+    // ================= API MODAL =================
+    function openApiModal() {
+      document.getElementById('geminiKeyInput').value = state.apiKey;
+      document.getElementById('apiModal').classList.add('open');
+    }
+    function closeApiModal() { document.getElementById('apiModal').classList.remove('open'); }
+    function saveApiKey() {
+      state.apiKey = document.getElementById('geminiKeyInput').value.trim();
+      localStorage.setItem('supham_gemini_key', state.apiKey);
+      updateApiIndicator();
+      closeApiModal();
+    }
+    function clearApiKey() {
+      state.apiKey = '';
+      localStorage.removeItem('supham_gemini_key');
+      updateApiIndicator();
+      closeApiModal();
+    }
+    function updateApiIndicator() {
+      const dot = document.getElementById('apiDot');
+      const txt = document.getElementById('apiStatusText');
+      if (state.apiKey) {
+        dot.className = 'dot dot-live';
+        txt.textContent = 'Gemini AI: Đang kết nối';
+      } else {
+        dot.className = 'dot dot-demo';
+        txt.textContent = 'Chế độ Demo thông minh';
+      }
+    }
+
+    // Utilities
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function slugify(str) {
+      return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'hoc-lieu';
+    }
+
+    init();
+  </script>
+</body>
+</html>
